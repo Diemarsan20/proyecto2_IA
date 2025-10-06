@@ -1,0 +1,21 @@
+CNF - Clausulas derivadas
+============================================================
+Cláusula C1: ¬Person(X) V Likes(X, icecream) V Hates(X, cesar)
+Descripción: Proviene de la fórmula original: (~Person(X) | Likes(X,icecream) | Hates(X,cesar))
+  (Disyunción: los literales se mantienen en la misma cláusula)
+
+Cláusula C2: Person(marco)
+Descripción: Proviene de la fórmula original: Person(marco)
+
+Cláusula C3: ¬Hates(X, cesar) V Enemy(X, cesar)
+Descripción: Proviene de la fórmula original: (~Hates(X,cesar) | Enemy(X,cesar))
+  (Disyunción: los literales se mantienen en la misma cláusula)
+
+Cláusula C4: ¬Likes(X, icecream) V Happy(X)
+Descripción: Proviene de la fórmula original: (~Likes(X,icecream) | Happy(X))
+  (Disyunción: los literales se mantienen en la misma cláusula)
+
+Cláusula C5: ¬Happy(marco)
+Descripción: Proviene de la fórmula original: ~Happy(marco)
+
+============================================================
