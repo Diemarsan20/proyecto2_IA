@@ -1,6 +1,16 @@
 import java.io.*;
 import java.util.*;
 
+/**
+ * Main.java
+ * Proyecto 2 - Inferencia y Refutación
+ * Incluye:
+ *  1. Conversión automática a CNF
+ *  2. Prueba de unificación
+ *  3. Resolución por refutación (casos predefinidos)
+ *  4. Resolución personalizada
+ */
+
 public class Main {
 
     public static void main(String[] args) throws Exception {
@@ -60,20 +70,19 @@ public class Main {
         // 2️⃣ Eliminar implicaciones (A → B) => (¬A V B)
         formula = eliminarImplicaciones(formula);
 
-        // 3️⃣ Mover negaciones hacia adentro (¬(A V B) = ¬A ∧ ¬B, etc.)
+        // 3️⃣ Mover negaciones hacia adentro
         formula = moverNegaciones(formula);
 
         // 4️⃣ Eliminar cuantificadores
         formula = formula.replaceAll("∀[a-zA-Z]+\\.?\\s*", "")
                          .replaceAll("∃[a-zA-Z]+\\.?\\s*", "");
 
-        // 5️⃣ Distribuir disyunción sobre conjunción
+        // 5️⃣ Distribuir disyunciones sobre conjunciones
         formula = distribuirDisyuncion(formula);
 
-        // 6️⃣ Limpiar paréntesis y espacios
+        // 6️⃣ Limpiar
         formula = formula.replaceAll("\\s+", " ").trim();
 
-        // Guardar resultado en archivo
         try (PrintWriter pw = new PrintWriter(new FileWriter("cnf_result.txt"))) {
             pw.println("==============================================");
             pw.println("CONVERSIÓN A FORMA NORMAL CONJUNTIVA (CNF)");
@@ -95,7 +104,6 @@ public class Main {
         System.out.println("✅ Conversión completada. Resultado guardado en 'cnf_result.txt'.");
     }
 
-    // === Elimina implicaciones: A → B ==> ¬A V B ===
     private static String eliminarImplicaciones(String f) {
         while (f.contains("→")) {
             int idx = f.indexOf("→");
@@ -105,25 +113,19 @@ public class Main {
 
             String left = f.substring(leftStart, idx).replace("(", "").trim();
             String right = f.substring(idx + 1, rightEnd + 1).replace(")", "").trim();
-
             String rep = "(¬" + left + " V " + right + ")";
             f = f.substring(0, leftStart) + rep + f.substring(rightEnd + 1);
         }
         return f;
     }
 
-    // === Mueve negaciones hacia adentro ===
     private static String moverNegaciones(String f) {
-        // ¬(A V B) = (¬A ∧ ¬B)
         f = f.replaceAll("¬\\(([^()]+) V ([^()]+)\\)", "(¬$1 ∧ ¬$2)");
-        // ¬(A ∧ B) = (¬A V ¬B)
         f = f.replaceAll("¬\\(([^()]+) ∧ ([^()]+)\\)", "(¬$1 V ¬$2)");
         return f;
     }
 
-    // === Distribuye disyunción sobre conjunción: (A V (B ∧ C)) = ((A V B) ∧ (A V C)) ===
     private static String distribuirDisyuncion(String f) {
-        // Casos simples, sin anidación múltiple
         if (f.contains("V") && f.contains("∧")) {
             f = f.replaceAll("\\(([^()]+) V \\(([^()]+) ∧ ([^()]+)\\)\\)",
                     "((($1 V $2) ∧ ($1 V $3)))");
@@ -158,7 +160,7 @@ public class Main {
     private static void resolverPredefinido(Scanner sc) throws IOException {
         System.out.println("--- Resolución por Refutación ---");
         System.out.println("Casos disponibles:");
-        System.out.println("1. 'Marco odia a César'");
+        System.out.println("1. 'Marco odia a César' (8 cláusulas)");
         System.out.println("2. Teorema del Ancestro");
         System.out.println("3. Teorema del Abuelo");
         System.out.print("Seleccione un caso: ");
@@ -168,8 +170,15 @@ public class Main {
 
         switch (caso) {
             case 1 -> {
-                clausulas.add(parseClause("¬Odia(marco,cesar) V Romano(marco)"));
-                clausulas.add(parseClause("Odia(marco,cesar)"));
+                System.out.println("Caso: 'Marco odia a César' (versión extendida con 8 cláusulas)");
+
+                clausulas.add(parseClause("¬Odia(x,cesar) V Romano(x)"));
+                clausulas.add(parseClause("¬Teme(x,y) V Odia(x,y)"));
+                clausulas.add(parseClause("Teme(marco,cesar)"));
+                clausulas.add(parseClause("¬Romano(x) V ¬Traidor(x)"));
+                clausulas.add(parseClause("¬Odia(x,cesar) V Teme(x,cesar)"));
+                clausulas.add(parseClause("¬Teme(x,y) V Cobarde(x)"));
+                clausulas.add(parseClause("¬Cobarde(x) V Traidor(x)"));
                 clausulas.add(parseClause("¬Romano(marco)"));
             }
             case 2 -> {
@@ -190,7 +199,7 @@ public class Main {
             }
         }
 
-        ejecutarResolucion(clausulas, "trace_predefinido.txt");
+        ejecutarResolucion(clausulas, "trace.txt");
     }
 
     // ==========================================
@@ -252,6 +261,6 @@ public class Main {
         boolean resultado = r.resolve();
         System.out.println(resultado
                 ? "✅ Se probó la conclusión por refutación. (ver " + filename + ")"
-                : "❌ No se pudo demostrar la conclusión. (ver " + filename + ")");
+                : "❌ No se pudo demostrar la refutación. (ver " + filename + ")");
     }
 }
